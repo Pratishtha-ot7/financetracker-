@@ -1,0 +1,114 @@
+// All money is stored in paise (₹10.50 = 1050).
+// Every table with personal data carries userId, so queries can be limited to the owner.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER // between your own accounts; not income or spending
+}
+
+enum Source {
+  MANUAL
+  SMS
+}
+
+// Login tables are added in Phase 2.
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  createdAt     DateTime       @default(now())
+  categories    Category[]
+  merchantRules MerchantRule[]
+  transactions  Transaction[]
+  goals         SavingsGoal[]
+  contributions Contribution[]
+  budgets       Budget[]
+}
+
+model Category {
+  id           String         @id @default(cuid())
+  userId       String
+  name         String
+  isOptional   Boolean        @default(false) // counted in "if I hadn't spent"
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rules        MerchantRule[]
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@unique([userId, name])
+  @@unique([id, userId])
+}
+
+model MerchantRule {
+  id         String   @id @default(cuid())
+  userId     String
+  merchant   String // lower-case text to match
+  categoryId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, merchant])
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  userId      String
+  type        TransactionType
+  amountPaise BigInt
+  merchant    String?
+  categoryId  String?
+  occurredAt  DateTime
+  source      Source          @default(MANUAL)
+  dedupeKey   String? // stops the same SMS being saved twice
+  createdAt   DateTime        @default(now())
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category?       @relation(fields: [categoryId, userId], references: [id, userId])
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, occurredAt])
+}
+
+model SavingsGoal {
+  id            String         @id @default(cuid())
+  userId        String
+  name          String
+  targetPaise   BigInt
+  startDate     DateTime       @db.Date
+  deadline      DateTime?      @db.Date
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions Contribution[]
+
+  @@unique([id, userId])
+}
+
+model Contribution {
+  id          String      @id @default(cuid())
+  userId      String
+  goalId      String
+  amountPaise BigInt
+  savedAt     DateTime    @default(now())
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal        SavingsGoal @relation(fields: [goalId, userId], references: [id, userId], onDelete: Cascade)
+}
+
+model Budget {
+  id           String    @id @default(cuid())
+  userId       String
+  categoryId   String
+  monthlyPaise BigInt
+  alerted80For String? // month already warned, e.g. "2027-01"
+  alerted100For String?
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category  @relation(fields: [categoryId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, categoryId])
+}
