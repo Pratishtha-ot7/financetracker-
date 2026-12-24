@@ -159,10 +159,10 @@ export async function addFromSms(text: string): Promise<{ added: number; skipped
     if (!p.paise || Number.isNaN(occurredAt.getTime()) || occurredAt.getTime() > Date.now() + 86_400_000) continue;
 
     // If you renamed or recategorised this UPI ID before, do the same again.
-    const before = await db.transaction.findFirst({ where: { userId: user.id, payee: p.payee }, orderBy: { occurredAt: "desc" } });
+    const before = p.payee ? await db.transaction.findFirst({ where: { userId: user.id, payee: p.payee }, orderBy: { occurredAt: "desc" } }) : null;
     const name = before?.merchant ?? cleanName(p.name);
     let categoryId = before?.categoryId ?? null;
-    if (!categoryId) {
+    if (p.type === "EXPENSE" && !categoryId) {
       const rule = await db.merchantRule.findUnique({ where: { userId_merchant: { userId: user.id, merchant: name.toLowerCase() } } });
       const usual = await db.category.findFirst({ where: { userId: user.id, name: usualCategory(name) } });
       categoryId = rule?.categoryId ?? usual?.id ?? null;
@@ -171,8 +171,8 @@ export async function addFromSms(text: string): Promise<{ added: number; skipped
     // The bank's reference number stops the same message being counted twice.
     const result = await db.transaction.createMany({
       data: {
-        userId: user.id, type: "EXPENSE", source: "SMS", amountPaise: BigInt(p.paise), merchant: name, categoryId,
-        occurredAt, payee: p.payee, balancePaise: BigInt(p.balance), dedupeKey: `sms:${p.ref}`,
+        userId: user.id, type: p.type, source: "SMS", amountPaise: BigInt(p.paise), merchant: name, categoryId,
+        occurredAt, payee: p.payee, balancePaise: BigInt(p.balance), dedupeKey: p.type === "INCOME" ? `sms:in:${p.ref}` : `sms:${p.ref}`,
       },
       skipDuplicates: true,
     });

@@ -27,17 +27,17 @@ export default function Paste() {
   return (
     <>
       <label className="paste">
-        Bank of Baroda payment messages
+        Bank of Baroda messages
         <textarea rows={7} value={text} onChange={(e) => { setText(e.target.value); setMessage(""); }} />
       </label>
-      {text && found.length === 0 && <p>No payment found. Paste the whole message. Money received is not read yet.</p>}
+      {text && found.length === 0 && <p>Nothing found. Paste the whole message.</p>}
       {found.length > 0 && (
         <>
           <table>
-            <thead><tr><th>Date</th><th>Paid to</th><th className="money">Amount</th></tr></thead>
+            <thead><tr><th>Date</th><th>Name</th><th className="money">Amount</th></tr></thead>
             <tbody>
               {found.map((p, i) => (
-                <tr key={i}><td>{p.date.split("-").reverse().join("/")}</td><td>{p.name}<small>Balance after: {rupees(p.balance)}</small></td><td className="money">{rupees(p.paise)}</td></tr>
+                <tr key={i}><td>{p.date.split("-").reverse().join("/")}</td><td>{p.name}<small>Balance after: {rupees(p.balance)}</small></td><td className="money">{p.type === "INCOME" ? "+" : ""}{rupees(p.paise)}</td></tr>
               ))}
             </tbody>
           </table>
