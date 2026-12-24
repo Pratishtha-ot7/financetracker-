@@ -1,5 +1,14 @@
-import Screen from "@/components/Screen";
+import Ledger from "@/components/Ledger";
 
 export default function Page() {
-  return <Screen title="Savings" cards={[["Your goals", "Set targets here in Phase 5."], ["If you had not spent", "The comparison arrives in Phase 5."]]} />;
+  return (
+    <main>
+      <h1>Savings</h1>
+      <p>Your goals will be listed here, with how close you are to each one.</p>
+      <h2>Goals</h2>
+      <Ledger columns={["Saving for", "By when", "Target"]} rows={3} />
+      <h2>If you had not spent</h2>
+      <p>Once you have a goal and some spending, you will see how much closer you could have been.</p>
+    </main>
+  );
 }

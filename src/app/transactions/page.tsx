@@ -1,5 +1,9 @@
-import Screen from "@/components/Screen";
+import Spending from "@/components/Spending";
 
 export default function Page() {
-  return <Screen title="Transactions" cards={[["No transactions yet", "Adding and categorising arrives in Phase 3."]]} />;
+  return (
+    <main>
+      <Spending />
+    </main>
+  );
 }

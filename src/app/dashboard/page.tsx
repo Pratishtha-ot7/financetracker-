@@ -1,5 +1,12 @@
-import Screen from "@/components/Screen";
+import Ledger from "@/components/Ledger";
+import Summary from "@/components/Summary";
 
 export default function Page() {
-  return <Screen title="Dashboard" cards={[["Savings", "Your savings will appear here."], ["Spending", "Add a transaction to see your spending."], ["Weekly and monthly graphs", "Graphs arrive in Phase 4."]]} />;
+  return (
+    <main>
+      <Summary />
+      <h2>Latest entries</h2>
+      <Ledger columns={["Date", "Paid to", "Amount"]} />
+    </main>
+  );
 }

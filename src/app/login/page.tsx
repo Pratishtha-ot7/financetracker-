@@ -1,5 +1,8 @@
-import Screen from "@/components/Screen";
-
 export default function Page() {
-  return <Screen title="Log in" cards={[["Secure login", "Arrives in Phase 2."]]} />;
+  return (
+    <main>
+      <h1>Log in</h1>
+      <p>Logging in is not ready yet.</p>
+    </main>
+  );
 }
