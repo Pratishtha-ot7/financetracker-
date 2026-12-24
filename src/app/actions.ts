@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { readMessages } from "@/lib/sms";
 import { cleanName, todayInIndia, toPaise, usualCategory } from "@/lib/spending";
 
 // Anything sent from the browser can be changed by the sender, so it is all checked here.
@@ -48,7 +49,9 @@ export async function saveEntry(form: FormData): Promise<string | void> {
     }
   }
 
-  const data = { type: type as "EXPENSE" | "INCOME" | "TRANSFER", amountPaise: BigInt(paise), merchant, categoryId, occurredAt };
+  // Keep the time from the bank message if the date has not changed.
+  const when = old && todayInIndia(old.occurredAt) === date ? old.occurredAt : occurredAt;
+  const data = { type: type as "EXPENSE" | "INCOME" | "TRANSFER", amountPaise: BigInt(paise), merchant, categoryId, occurredAt: when };
   if (id) await db.transaction.updateMany({ where: { id, userId: user.id }, data });
   else await db.transaction.create({ data: { ...data, userId: user.id } });
   revalidatePath("/", "layout");
@@ -144,4 +147,37 @@ export async function dismissWarning(id: string, level: number): Promise<void> {
     data: level === 100 ? { alerted80For: month, alerted100For: month } : { alerted80For: month },
   });
   revalidatePath("/", "layout");
+}
+
+// The pasted text is read here and then thrown away. It is never stored.
+export async function addFromSms(text: string): Promise<{ added: number; skipped: number }> {
+  const user = await requireUser();
+  const payments = readMessages(String(text).slice(0, 20_000));
+  let added = 0;
+  for (const p of payments) {
+    const occurredAt = new Date(`${p.date}T${p.time}+05:30`);
+    if (!p.paise || Number.isNaN(occurredAt.getTime()) || occurredAt.getTime() > Date.now() + 86_400_000) continue;
+
+    // If you renamed or recategorised this UPI ID before, do the same again.
+    const before = await db.transaction.findFirst({ where: { userId: user.id, payee: p.payee }, orderBy: { occurredAt: "desc" } });
+    const name = before?.merchant ?? cleanName(p.name);
+    let categoryId = before?.categoryId ?? null;
+    if (!categoryId) {
+      const rule = await db.merchantRule.findUnique({ where: { userId_merchant: { userId: user.id, merchant: name.toLowerCase() } } });
+      const usual = await db.category.findFirst({ where: { userId: user.id, name: usualCategory(name) } });
+      categoryId = rule?.categoryId ?? usual?.id ?? null;
+    }
+
+    // The bank's reference number stops the same message being counted twice.
+    const result = await db.transaction.createMany({
+      data: {
+        userId: user.id, type: "EXPENSE", source: "SMS", amountPaise: BigInt(p.paise), merchant: name, categoryId,
+        occurredAt, payee: p.payee, balancePaise: BigInt(p.balance), dedupeKey: `sms:${p.ref}`,
+      },
+      skipDuplicates: true,
+    });
+    added += result.count;
+  }
+  revalidatePath("/", "layout");
+  return { added, skipped: payments.length - added };
 }

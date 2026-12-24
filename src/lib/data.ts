@@ -23,7 +23,10 @@ export async function loadBook() {
     name: r.merchant ?? "",
     category: r.category?.name ?? "Other",
   }));
-  return { entries, categories, today: todayInIndia() };
+  // Rows are newest first, so the first balance found is the latest one.
+  const latest = rows.find((r) => r.balancePaise !== null);
+  const balance = latest ? { paise: Number(latest.balancePaise), at: latest.occurredAt.toISOString() } : null;
+  return { entries, categories, balance, today: todayInIndia() };
 }
 
 export async function loadPlans() {

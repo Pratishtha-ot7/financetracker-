@@ -6,7 +6,7 @@
 3. If you have no `.env` yet: `cp .env.example .env`, then change the database password in both lines.
 4. Add the login lines from `.env.example` to `.env`. Make the secret with `openssl rand -base64 32`.
 5. `docker compose up -d`
-6. `npx prisma migrate dev --name login` (creates or updates the tables)
+6. `npx prisma migrate dev --name sms` (creates or updates the tables)
 7. `npx prisma generate`
 8. `npm run dev`, then open http://localhost:3000/signup
 

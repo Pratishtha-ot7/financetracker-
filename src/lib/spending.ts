@@ -27,6 +27,8 @@ const known: [RegExp, string, string][] = [
   [/flipkart/, "Flipkart", "Shopping"],
   [/myntra/, "Myntra", "Shopping"],
   [/\bola\b/, "Ola", "Travel"],
+  [/redbus/, "RedBus", "Travel"],
+  [/^bharatpe shop$/, "BharatPe shop", "Other"],
   [/rapido/, "Rapido", "Travel"],
 ];
 

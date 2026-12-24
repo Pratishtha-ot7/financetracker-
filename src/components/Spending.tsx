@@ -20,7 +20,7 @@ export default function Spending({ entries, categories, today }: { entries: Entr
       <Periods view={view} entries={entries} />
       <h1>{back === 0 ? titles[period] : period === "Week" ? "Spent that week" : `Spent in ${periodName(period, anchor)}`}</h1>
       <div className="balance">{rupees(total)}</div>
-      <p><Link href="/add" className="add">Add entry</Link></p>
+      <p><Link href="/add" className="add">Add entry</Link> <Link href="/paste">Paste bank SMS</Link></p>
 
       <div className="periods groupby" role="group" aria-label="Group spending by">
         {(["platform", "category"] as const).map((g) => (

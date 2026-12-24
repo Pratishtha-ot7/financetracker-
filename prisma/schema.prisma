@@ -76,6 +76,8 @@ model Transaction {
   occurredAt  DateTime
   source      Source          @default(MANUAL)
   dedupeKey   String? // stops the same SMS being saved twice
+  payee       String? // UPI ID, so a renamed shop is recognised next time
+  balancePaise BigInt? // available balance after this payment, from the SMS
   createdAt   DateTime        @default(now())
   user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   category    Category?       @relation(fields: [categoryId, userId], references: [id, userId])

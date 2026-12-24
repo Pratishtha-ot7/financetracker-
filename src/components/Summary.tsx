@@ -33,7 +33,7 @@ export default function Summary({ entries, categories, today }: { entries: Entry
         <div><dt>Spent</dt><dd>{rupees(sum.spent)}</dd></div>
       </dl>
       <p>{compare(entries, period, today, back)}</p>
-      <p><Link href="/add" className="add">Add entry</Link></p>
+      <p><Link href="/add" className="add">Add entry</Link> <Link href="/paste">Paste bank SMS</Link></p>
 
       <h2>{titles[period]}</h2>
       <div className="chart" style={columns} role="img" aria-label={bars.map((b) => `${b.label}: ${rupees(b.paise)}`).join(", ")}>
