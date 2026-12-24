@@ -1,15 +1,16 @@
 import Private from "@/components/Private";
-import Ledger from "@/components/Ledger";
+import Savings from "@/components/Savings";
+import { loadBook, loadPlans } from "@/lib/data";
+
+async function Book() {
+  const [{ entries, categories, today }, { goals }] = await Promise.all([loadBook(), loadPlans()]);
+  return <Savings goals={goals} entries={entries} today={today} optional={categories.filter((c) => c.isOptional).map((c) => c.name)} />;
+}
 
 export default function Page() {
   return (
     <Private>
-      <h1>Savings</h1>
-      <p>Your goals will be listed here, with how close you are to each one.</p>
-      <h2>Goals</h2>
-      <Ledger columns={["Saving for", "By when", "Target"]} rows={3} />
-      <h2>If you had not spent</h2>
-      <p>Once you have a goal and some spending, you will see how much closer you could have been.</p>
+      <Book />
     </Private>
   );
 }

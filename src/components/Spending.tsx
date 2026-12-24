@@ -3,21 +3,22 @@
 import Link from "next/link";
 import { useState } from "react";
 import Entries from "./Entries";
-import Periods from "./Periods";
-import { boxes, inPeriod, rupees, totals, type Entry, type GroupBy, type Period } from "@/lib/spending";
+import Periods, { usePeriod } from "./Periods";
+import { boxes, inPeriod, periodName, rupees, totals, type Entry, type GroupBy } from "@/lib/spending";
 
 const titles = { Week: "Spent this week", Month: "Spent this month", Year: "Spent this year", Lifetime: "Spent in your lifetime" };
 
 export default function Spending({ entries, categories, today }: { entries: Entry[]; categories: string[]; today: string }) {
-  const [period, setPeriod] = useState<Period>("Month");
+  const view = usePeriod(today);
+  const { period, back, anchor } = view;
   const [by, setBy] = useState<GroupBy>("platform");
-  const shown = inPeriod(entries, period, today);
+  const shown = inPeriod(entries, period, anchor);
   const total = totals(shown).spent;
 
   return (
     <>
-      <Periods value={period} onChange={setPeriod} />
-      <h1>{titles[period]}</h1>
+      <Periods view={view} entries={entries} />
+      <h1>{back === 0 ? titles[period] : period === "Week" ? "Spent that week" : `Spent in ${periodName(period, anchor)}`}</h1>
       <div className="balance">{rupees(total)}</div>
       <p><Link href="/add" className="add">Add entry</Link></p>
 

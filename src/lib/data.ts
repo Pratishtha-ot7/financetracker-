@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "./db";
 import { requireUser } from "./session";
 import { todayInIndia, type Entry } from "./spending";
+import type { Budget, Goal } from "./savings";
 
 // Every query here is limited to the signed-in user.
 export async function loadBook() {
@@ -23,4 +24,28 @@ export async function loadBook() {
     category: r.category?.name ?? "Other",
   }));
   return { entries, categories, today: todayInIndia() };
+}
+
+export async function loadPlans() {
+  const user = await requireUser();
+  const [goalRows, budgetRows] = await Promise.all([
+    db.savingsGoal.findMany({ where: { userId: user.id }, include: { contributions: { orderBy: { savedAt: "desc" } } }, orderBy: { name: "asc" } }),
+    db.budget.findMany({ where: { userId: user.id }, include: { category: true } }),
+  ]);
+  const goals: Goal[] = goalRows.map((g) => ({
+    id: g.id,
+    name: g.name,
+    target: Number(g.targetPaise),
+    start: g.startDate.toISOString().slice(0, 10),
+    deadline: g.deadline?.toISOString().slice(0, 10) ?? null,
+    contributions: g.contributions.map((c) => ({ id: c.id, paise: Number(c.amountPaise), date: todayInIndia(c.savedAt) })),
+  }));
+  const budgets: Budget[] = budgetRows.map((b) => ({
+    id: b.id,
+    category: b.category.name,
+    limit: Number(b.monthlyPaise),
+    seen80: b.alerted80For,
+    seen100: b.alerted100For,
+  }));
+  return { goals, budgets };
 }

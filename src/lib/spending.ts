@@ -135,3 +135,59 @@ export function rupees(paise: number) {
   const digits = paise % 100 ? 2 : 0;
   return (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const at = (date: string) => new Date(`${date}T00:00:00Z`);
+
+// The last day of the period that is `back` steps before the current one.
+// For the current period (back = 0) it is today.
+export function anchorFor(period: Period, today: string, back: number) {
+  if (back === 0 || period === "Lifetime") return today;
+  const now = at(today);
+  if (period === "Week") {
+    now.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7) + 6 - 7 * back);
+    return iso(now);
+  }
+  if (period === "Month") return iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back + 1, 0)));
+  return `${now.getUTCFullYear() - back}-12-31`;
+}
+
+export function periodName(period: Period, anchor: string) {
+  const format = (d: Date, options: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-IN", { ...options, timeZone: "UTC" });
+  if (period === "Lifetime") return "All time";
+  if (period === "Year") return anchor.slice(0, 4);
+  if (period === "Month") return format(at(anchor), { month: "long", year: "numeric" });
+  const from = at(startOf(period, anchor));
+  const to = new Date(from.getTime() + 6 * 86_400_000);
+  return `${format(from, { day: "numeric", month: "short" })} to ${format(to, { day: "numeric", month: "short", year: "numeric" })}`;
+}
+
+// Spending compared with the period before. An unfinished period is compared
+// with the same number of days of the earlier one, so the comparison is fair.
+export function compare(entries: Entry[], period: Period, today: string, back: number) {
+  if (period === "Lifetime") return "";
+  const anchor = anchorFor(period, today, back);
+  const earlierEnd = anchorFor(period, today, back + 1);
+  let until = earlierEnd;
+  if (back === 0) {
+    const days = at(today).getTime() - at(startOf(period, today)).getTime();
+    const samePoint = iso(new Date(at(startOf(period, earlierEnd)).getTime() + days));
+    if (samePoint < earlierEnd) until = samePoint;
+  }
+  const before = totals(inPeriod(entries, period, until)).spent;
+  const difference = totals(inPeriod(entries, period, anchor)).spent - before;
+  const word = period.toLowerCase();
+  const than = back === 0 ? `by this point last ${word}` : `the ${word} before`;
+  if (before === 0) return `No spending ${back === 0 ? than : `in ${than}`} to compare with.`;
+  if (difference === 0) return `You spent the same as ${than}.`;
+  return `You spent ${rupees(Math.abs(difference))} ${difference > 0 ? "more" : "less"} than ${than}.`;
+}
+
+export function hasEarlier(entries: Entry[], period: Period, anchor: string) {
+  return period !== "Lifetime" && entries.some((e) => e.date < startOf(period, anchor));
+}
+
+// Short amounts for the tops of graph bars, such as ₹1.2K.
+export function shortRupees(paise: number) {
+  return (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR", notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 });
+}

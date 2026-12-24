@@ -75,10 +75,39 @@ nav button:hover { text-decoration: underline; }
 @media (max-width: 640px) { nav button { padding: 4px 10px; font-size: 17px; } }
 
 /* entries and the spending graph */
-.chart { align-items: end; column-gap: 8px; }
-.chart span { background: var(--water); margin: 0 auto; width: min(100%, 40px); }
+.chart { height: 176px; column-gap: 4px; }
+.chart div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.chart small { font-size: 13px; line-height: 20px; white-space: nowrap; }
+.chart span { background: var(--water); width: min(100%, 40px); border-radius: 4px 4px 0 0; }
+
+/* stepping back through earlier periods */
+.stepper { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.stepper span { min-width: 14ch; text-align: center; }
+.stepper button { font: inherit; font-size: 24px; width: 40px; height: 40px; color: var(--water); background: none; border: 1px solid var(--moss); cursor: pointer; }
+.stepper button:disabled { opacity: .3; cursor: default; }
+
+.flow { display: flex; flex-wrap: wrap; column-gap: 48px; margin-bottom: 16px; }
+.flow dd { font: 400 32px/44px "Alegreya", serif; }
+
+/* where the money went */
+.categories { list-style: none; margin-top: 16px; }
+.categories li { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.categories small { display: inline-block; min-width: 5ch; text-align: right; font-weight: 400; }
+.categories i { grid-column: 1 / -1; height: 10px; background: var(--water); border-radius: 0 4px 4px 0; min-width: 2px; }
 .form select { font: inherit; color: var(--dark); background: transparent; border: 0; border-bottom: 2px solid var(--moss); padding: 4px 0; }
 .form select:focus-visible { outline: 3px solid var(--rose); }
 a.add { display: inline-block; margin-top: 16px; padding: 8px 24px; background: var(--water); color: var(--beige); font-weight: 700; text-decoration: none; }
 td small { display: block; font-size: 15px; line-height: 20px; }
 td { overflow-wrap: anywhere; }
+td.money { white-space: nowrap; }
+
+/* goals, plants and budget warnings */
+.goal { display: grid; grid-template-columns: 110px 1fr; gap: 24px; margin-top: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.goal h2 { margin: 0; }
+.goal .form { margin-top: 8px; }
+.plant { width: 100%; align-self: start; }
+summary { cursor: pointer; padding: 8px 0; }
+.history { list-style: none; }
+.warning { display: flex; justify-content: space-between; gap: 16px; max-width: none; margin-bottom: 16px; padding: 12px 16px; border: 2px solid var(--rose); border-left-width: 8px; }
+.whatif { margin-bottom: 16px; }
+@media (max-width: 640px) { .goal { grid-template-columns: 1fr; } .plant { width: 90px; } }
