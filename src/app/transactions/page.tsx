@@ -1,9 +1,10 @@
+import Private from "@/components/Private";
 import Spending from "@/components/Spending";
 
 export default function Page() {
   return (
-    <main>
+    <Private>
       <Spending />
-    </main>
+    </Private>
   );
 }

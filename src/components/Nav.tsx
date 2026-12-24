@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
-const links = [["dashboard", "Home"], ["savings", "Savings"], ["transactions", "Transactions"], ["settings", "Settings"], ["login", "Log in"]];
+const links = [["dashboard", "Home"], ["savings", "Savings"], ["transactions", "Transactions"], ["settings", "Settings"]];
 
 export default function Nav() {
   const path = usePathname();
+  const { data: session } = authClient.useSession();
+
+  async function logOut() {
+    await authClient.signOut();
+    window.location.assign("/login"); // full reload, so no private page stays in memory
+  }
+
   return (
     <nav>
       {/* three coins on a thread, a feng shui wealth symbol */}
@@ -25,6 +33,11 @@ export default function Nav() {
           {label}
         </Link>
       ))}
+      {session ? (
+        <button type="button" onClick={logOut}>Log out</button>
+      ) : (
+        <Link href="/login" aria-current={path === "/login" ? "page" : undefined}>Log in</Link>
+      )}
     </nav>
   );
 }

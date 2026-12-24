@@ -57,3 +57,19 @@ th.money, td.money { text-align: right; border-left: 1px solid var(--rose); widt
 .share { display: block; height: 6px; background: var(--moss); }
 @media (max-width: 800px) { .boxes { grid-template-columns: repeat(2, 1fr); } }
 .link { font: inherit; color: var(--water); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+/* login forms, written on ruled lines */
+.form { display: grid; gap: 16px; max-width: 360px; margin-top: 32px; }
+.form label { display: grid; }
+.form label:has([type="checkbox"]) { display: flex; gap: 10px; align-items: center; }
+.form input:not([type="checkbox"]) { font: inherit; color: var(--dark); background: transparent; border: 0; border-bottom: 2px solid var(--moss); padding: 4px 0; }
+.form input:focus-visible { outline: 3px solid var(--rose); }
+.primary, .secondary { font: inherit; font-weight: 700; padding: 8px 20px; cursor: pointer; border: 2px solid var(--water); }
+.primary { background: var(--water); color: var(--beige); }
+.primary:disabled { opacity: .6; }
+.secondary { background: transparent; color: var(--water); width: 100%; max-width: 360px; margin-bottom: 8px; }
+main a { color: var(--water); }
+nav button { display: block; font: inherit; font-size: 20px; color: inherit; background: none; border: 0; padding: 8px 16px; cursor: pointer; }
+nav button:hover { text-decoration: underline; }
+.codes { columns: 2; list-style: none; max-width: 360px; }
+@media (max-width: 640px) { nav button { padding: 4px 10px; font-size: 17px; } }
