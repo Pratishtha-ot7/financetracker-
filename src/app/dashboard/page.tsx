@@ -1,13 +1,16 @@
 import Private from "@/components/Private";
-import Ledger from "@/components/Ledger";
 import Summary from "@/components/Summary";
+import { loadBook } from "@/lib/data";
+
+async function Book() {
+  const { entries, today } = await loadBook();
+  return <Summary entries={entries} today={today} />;
+}
 
 export default function Page() {
   return (
     <Private>
-      <Summary />
-      <h2>Latest entries</h2>
-      <Ledger columns={["Date", "Paid to", "Amount"]} />
+      <Book />
     </Private>
   );
 }

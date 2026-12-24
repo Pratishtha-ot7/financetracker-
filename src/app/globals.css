@@ -73,3 +73,12 @@ nav button { display: block; font: inherit; font-size: 20px; color: inherit; bac
 nav button:hover { text-decoration: underline; }
 .codes { columns: 2; list-style: none; max-width: 360px; }
 @media (max-width: 640px) { nav button { padding: 4px 10px; font-size: 17px; } }
+
+/* entries and the spending graph */
+.chart { align-items: end; column-gap: 8px; }
+.chart span { background: var(--water); margin: 0 auto; width: min(100%, 40px); }
+.form select { font: inherit; color: var(--dark); background: transparent; border: 0; border-bottom: 2px solid var(--moss); padding: 4px 0; }
+.form select:focus-visible { outline: 3px solid var(--rose); }
+a.add { display: inline-block; margin-top: 16px; padding: 8px 24px; background: var(--water); color: var(--beige); font-weight: 700; text-decoration: none; }
+td small { display: block; font-size: 15px; line-height: 20px; }
+td { overflow-wrap: anywhere; }
